@@ -4,7 +4,7 @@
 
 基于 AI 的高考志愿填报顾问，提供个性化冲稳保方案、院校推荐、就业分析。
 
-> 本项目基于 [xuefeng-agent](https://github.com/user/xuefeng-agent) 迭代开发，在原有功能基础上增加了多项 Pro 特性。
+> 本项目基于 [xuefeng-agent](https://github.com/ziqihe10-droid/xuefeng-agent) 迭代开发，在原有功能基础上增加了多项 Pro 特性。
 
 ![demo](demo-preview.gif)
 
@@ -45,7 +45,7 @@
 
 ```bash
 # 克隆项目
-git clone https://github.com/user/xuefeng-agent-pro.git
+git clone https://github.com/ziqihe10-droid/xuefeng-agent-pro.git
 cd xuefeng-agent-pro
 
 # 安装依赖
@@ -109,7 +109,7 @@ xuefeng-agent-pro/
 
 ## 致谢
 
-- 原项目：[xuefeng-agent](https://github.com/user/xuefeng-agent)
+- 原项目：[xuefeng-agent](https://github.com/ziqihe10-droid/xuefeng-agent)
 - AI 模型：DeepSeek、小米 MiMo 等
 - 灵感来源：张雪峰老师的高考志愿填报方法论
 

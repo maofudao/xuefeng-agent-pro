@@ -4,7 +4,7 @@
 
 AI-powered college admission counselor for Chinese students. Provides personalized admission strategies, university recommendations, and career analysis.
 
-> This project is built on top of [xuefeng-agent](https://github.com/user/xuefeng-agent), adding Pro features and bug fixes.
+> This project is built on top of [xuefeng-agent](https://github.com/ziqihe10-droid/xuefeng-agent), adding Pro features and bug fixes.
 
 ![demo](demo-preview.gif)
 
@@ -44,7 +44,7 @@ AI-powered college admission counselor for Chinese students. Provides personaliz
 ### Option 2: Run from Source
 
 ```bash
-git clone https://github.com/user/xuefeng-agent-pro.git
+git clone https://github.com/ziqihe10-droid/xuefeng-agent-pro.git
 cd xuefeng-agent-pro
 
 pip install pywebview
@@ -104,7 +104,7 @@ xuefeng-agent-pro/
 
 ## Acknowledgments
 
-- Original project: [xuefeng-agent](https://github.com/user/xuefeng-agent)
+- Original project: [xuefeng-agent](https://github.com/ziqihe10-droid/xuefeng-agent)
 - AI models: DeepSeek, Xiaomi MiMo, etc.
 - Inspired by Zhang Xuefeng's college admission methodology
 

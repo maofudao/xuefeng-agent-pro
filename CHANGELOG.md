@@ -27,4 +27,4 @@
 
 ## [0.1.0] - Original
 
-- 基于 [xuefeng-agent](https://github.com/user/xuefeng-agent) 的初始版本
+- 基于 [xuefeng-agent](https://github.com/ziqihe10-droid/xuefeng-agent) 的初始版本
