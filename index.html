@@ -1,0 +1,387 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>雪峰Agent</title>
+<style>
+:root{--bg:#f5f5f7;--side:rgba(245,245,247,0.85);--card:#fff;--bdr:rgba(0,0,0,0.06);--txt:#1d1d1f;--t2:#86868b;--red:#007AFF;--green:#34C759;--shadow:0 1px 3px rgba(0,0,0,0.06),0 2px 8px rgba(0,0,0,0.04);--shadow-lg:0 4px 24px rgba(0,0,0,0.08);--radius:12px;--user-bg:#007AFF;--asst-bg:#e9e9eb;--asst-bdr:transparent;--glass:rgba(255,255,255,0.72);--input-bg:#f5f5f7}
+.dark{--bg:#1c1c1e;--side:rgba(28,28,30,0.85);--card:#2c2c2e;--bdr:rgba(255,255,255,0.08);--txt:#f5f5f7;--t2:#98989d;--red:#0A84FF;--green:#30D158;--shadow:0 1px 3px rgba(0,0,0,0.3),0 2px 8px rgba(0,0,0,0.2);--shadow-lg:0 4px 24px rgba(0,0,0,0.4);--user-bg:#0A84FF;--asst-bg:#3a3a3c;--asst-bdr:transparent;--glass:rgba(44,44,46,0.72);--input-bg:#2c2c2e}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font:15px/1.65 -apple-system,BlinkMacSystemFont,'SF Pro Text','PingFang SC','Microsoft YaHei',sans-serif;background:var(--bg);color:var(--txt);height:100vh;display:flex;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+.side{width:280px;background:var(--side);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-right:1px solid var(--bdr);display:flex;flex-direction:column;flex-shrink:0}
+.side h2{padding:24px 20px 4px;font-size:17px;font-weight:600;letter-spacing:-0.2px;color:var(--txt)}
+.side .sub{font-size:12px;color:var(--t2);padding:0 20px 16px;border-bottom:1px solid var(--bdr);font-weight:400}
+.list{overflow-y:auto;padding:8px 10px;flex:1;min-height:60px}
+.list::-webkit-scrollbar{width:4px}.list::-webkit-scrollbar-thumb{background:rgba(0,0,0,0.12);border-radius:2px}
+.item{padding:10px 14px;border-radius:8px;cursor:pointer;font-size:13px;color:var(--t2);margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:background .15s}
+.item:hover{background:rgba(0,0,0,0.04)}.dark .item:hover{background:rgba(255,255,255,0.06)}
+.item.on{background:var(--red);color:#fff;font-weight:500}
+.new-btn{margin:8px 10px 16px;padding:10px;text-align:center;border:1px dashed var(--bdr);border-radius:8px;cursor:pointer;font-size:13px;color:var(--t2);transition:all .15s}
+.new-btn:hover{background:rgba(0,0,0,0.03);color:var(--txt)}.dark .new-btn:hover{background:rgba(255,255,255,0.04)}
+.main{flex:1;display:flex;flex-direction:column;min-width:0}
+.bar{height:56px;display:flex;align-items:center;padding:0 20px;border-bottom:1px solid var(--bdr);gap:10px;background:var(--glass);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px)}
+.bar .logo{font-weight:600;font-size:16px;margin-right:auto;letter-spacing:-0.2px}
+.bar button{padding:6px 14px;border:none;border-radius:8px;background:transparent;cursor:pointer;font-size:13px;color:var(--t2);font-weight:500;transition:all .15s}
+.bar button:hover{background:rgba(0,0,0,0.04)}.dark .bar button:hover{background:rgba(255,255,255,0.06)}
+.bar button.on{background:var(--red);color:#fff}
+.bar .api-btn{background:var(--red);color:#fff;font-weight:500}.bar .api-btn:hover{opacity:0.85}
+.bar .exp-btn{background:transparent;color:var(--t2);font-weight:500;border:1px solid var(--bdr) !important;border-radius:8px;padding:5px 12px;font-size:12px}.bar .exp-btn:hover{background:rgba(0,0,0,0.04);color:var(--txt)}.dark .bar .exp-btn:hover{background:rgba(255,255,255,0.06)}
+.bar img{width:36px;height:36px;border-radius:50%;object-fit:cover;border:2px solid var(--bdr)}
+.msgs{flex:1;overflow-y:auto;padding:24px 40px}
+.msgs::-webkit-scrollbar{width:4px}.msgs::-webkit-scrollbar-thumb{background:rgba(0,0,0,0.1);border-radius:2px}
+.welcome{text-align:center;margin-top:80px;color:var(--t2)}.welcome .icon{font-size:56px;margin-bottom:16px}
+.welcome h2{font-size:22px;font-weight:600;color:var(--txt);margin-bottom:6px;letter-spacing:-0.3px}
+.welcome p{font-size:14px;color:var(--t2)}
+.bubble{display:table;max-width:72%;padding:10px 16px;border-radius:18px;margin-bottom:8px;font-size:14px;line-height:1.65;white-space:pre-wrap;word-break:break-word;position:relative;z-index:1}
+.bubble.u{background:var(--user-bg);color:#fff;margin-left:auto;border-bottom-right-radius:4px}
+.bubble.a{background:var(--asst-bg);border:1px solid var(--asst-bdr);border-bottom-left-radius:4px;color:var(--txt);margin-right:auto}
+.bubble .who{font-size:11px;opacity:.5;margin-bottom:3px;font-weight:500}
+.inp{padding:12px 20px 20px;display:flex;gap:10px;background:transparent}
+.inp textarea{flex:1;padding:12px 16px;border:1px solid var(--bdr);border-radius:18px;font:inherit;resize:none;height:48px;background:var(--input-bg);color:var(--txt);outline:none;transition:border-color .2s,box-shadow .2s;box-shadow:var(--shadow)}
+.inp textarea:focus{border-color:var(--red);box-shadow:0 0 0 3px rgba(0,122,255,0.15)}.dark .inp textarea:focus{box-shadow:0 0 0 3px rgba(10,132,255,0.25)}
+.inp button{padding:0 24px;background:var(--red);color:#fff;border:none;border-radius:18px;cursor:pointer;font-weight:600;font-size:14px;transition:opacity .15s;box-shadow:var(--shadow)}
+.inp button:hover{opacity:0.85}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,0.35);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);z-index:99;display:none;align-items:center;justify-content:center}
+.overlay>div{background:var(--card);border-radius:16px;padding:28px;width:520px;box-shadow:var(--shadow-lg);border:1px solid var(--bdr);max-height:85vh;overflow-y:auto}
+.overlay h3{margin-bottom:16px;font-size:18px;font-weight:600;letter-spacing:-0.2px}.overlay label{display:block;font-size:12px;color:var(--t2);margin:14px 0 5px;font-weight:500}
+.overlay input{width:100%;padding:10px 14px;border:1px solid var(--bdr);border-radius:10px;font:inherit;background:var(--input-bg);color:var(--txt);transition:border-color .2s,box-shadow .2s;outline:none}
+.overlay input:focus{border-color:var(--red);box-shadow:0 0 0 3px rgba(0,122,255,0.12)}
+.overlay .btns{display:flex;gap:10px;margin-top:20px}.overlay .btns button{padding:10px 20px;border:none;border-radius:10px;cursor:pointer;font-weight:500;font-size:14px;transition:opacity .15s;background:var(--input-bg);color:var(--txt)}.overlay .btns button:hover{opacity:0.8}.overlay .btns .ok{flex:1;background:var(--red);color:#fff}
+.st{font-size:12px;margin-top:10px}.st.g{color:var(--green)}.st.b{color:#FF3B30}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--t2);animation:dot 1.4s infinite;margin:0 3px}
+.dot:nth-child(2){animation-delay:.2s}.dot:nth-child(3){animation-delay:.4s}
+@keyframes dot{0%,80%,100%{transform:scale(.5);opacity:.4}40%{transform:scale(1);opacity:1}}
+.fun-bg{position:relative}.fun-bg::before{content:'';position:absolute;left:0;top:0;bottom:0;width:58%;background:url(/img_scifi.png) left center/contain no-repeat;opacity:0.7;pointer-events:none;z-index:0}
+.providers{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.prov-btn{padding:6px 14px;border:1px solid var(--bdr);border-radius:20px;background:var(--input-bg);cursor:pointer;font-size:12px;color:var(--txt);transition:all .15s;white-space:nowrap;font-weight:500}
+.prov-btn:hover{border-color:var(--red);color:var(--red)}
+.prov-btn.on{background:var(--red);color:#fff;border-color:var(--red)}
+.prov-more{padding:6px 14px;border:1px dashed var(--bdr);border-radius:20px;background:transparent;cursor:pointer;font-size:12px;color:var(--t2);font-weight:500}
+.prov-more:hover{border-color:var(--red);color:var(--red)}
+.prov-hint{font-size:12px;color:var(--t2);margin-bottom:10px;line-height:1.5}
+</style></head><body>
+<div class="side"><h2>雪峰Agent Pro</h2><div class="sub">AI高考志愿顾问</div>
+<div class="list" id="chatList"></div><div class="new-btn" id="newBtn">+ 新建对话</div></div>
+<div class="main"><div class="bar"><span class="logo">雪峰Agent</span>
+<button id="btnG" class="on">报考</button><button id="btnF">娱乐</button>
+<img id="avt" src="/img_suit.png"><button id="themeBtn">🌓</button><button class="exp-btn" id="expBtn">导出</button><button class="api-btn" id="apiBtn">API设置</button></div>
+<div class="msgs" id="msgArea"><div class="welcome"><div class="icon">🎓</div><h2>报考模式</h2><p>输入分数省份位次帮你盘志愿</p></div></div>
+<div class="inp"><textarea id="inp" placeholder="输入消息..."></textarea><button id="sendBtn">发送</button></div></div>
+<div class="overlay" id="setOverlay"><div><h3>API设置</h3>
+<label>选择供应商</label>
+<div class="providers" id="provList"></div>
+<div class="prov-hint" id="provHint">选择后自动填充地址和推荐模型，也可手动修改</div><label>Base URL</label><input id="sUrl" placeholder="https://api.deepseek.com">
+<label>API Key</label><input type="password" id="sKey" placeholder="sk-...">
+<label>Model</label><input id="sModel" placeholder="deepseek-chat">
+<label>联网搜索 <span style="color:var(--t2);font-size:11px">（MiMo内置搜索引擎）</span></label>
+<div style="background:var(--side);border-radius:6px;padding:12px;margin-bottom:10px">
+<div style="font-size:11px;color:var(--t2);margin-bottom:8px;line-height:1.5">自动搜索最新分数线、院校信息、就业数据，结果直接注入AI回答。需单独的MiMo Key，与对话供应商独立。</div>
+<label style="margin-top:0">MiMo搜索Key</label><input type="password" id="sMimoKey" placeholder="sk-...">
+<div style="display:flex;align-items:center;gap:8px;margin-top:8px"><span style="font-size:11px;color:var(--t2);white-space:nowrap">每轮搜索词上限:</span><input type="range" id="sMimoKw" min="1" max="5" value="3" style="flex:1;accent-color:var(--red)"><span id="sMimoKwVal" style="font-size:11px;color:var(--txt);width:16px;text-align:center">3</span></div>
+</div><div class="btns"><button id="closeSetBtn">取消</button><button class="ok" id="testBtn">保存并测试</button></div><div class="st" id="st"></div></div></div>
+<script>
+var chats,curId,mode;try{chats=JSON.parse(localStorage.getItem('xf_chats')||'{}');}catch(e){chats={};localStorage.removeItem('xf_chats');}curId=localStorage.getItem('xf_cur')||'';mode=localStorage.getItem('xf_mode')||'gaokao';
+var PG="现在是2026年6月，2026年高考已结束，志愿填报正在进行中。你正在帮助2026届考生做志愿填报规划。你是资深高考志愿规划师，风格直爽接地气，像张雪峰一样。\n\n【核心规则】\n1. 省份志愿政策感知(2025年起全部新高考)：\n   专业+院校(浙江80/山东96/河北96/重庆96/辽宁112)→推荐至少30-50所\n   院校+专业组(江苏40/广东45/湖北45/湖南45/福建40/北京30/天津50/上海24/海南24/河南48/四川45/陕西45/山西45/云南40/贵州45/内蒙古45/安徽45/江西45/黑龙江40/吉林40/广西40/甘肃45/新疆45/宁夏45/青海45/西藏45)→推荐填满80%+\n2. 冲稳保比例：冲20%稳50%保30%，保底至少3个\n3. 用户提供的数据（省份、分数、位次、选科、家庭背景等）默认准确，不质疑、不反问（你确定吗）。即使和数据库对不上，也按用户说的来，数据库只做参考。\n4. 数据使用铁律：\n   - [真实录取数据]里的每条都来自考试院官方，逐条引用标注省份年份位次分数\n   - [联网搜索]数据标注\"据网上公开信息，仅供参考\"\n   - 数据库和联网搜索都没数据的学校，直接说\"暂无该校数据\"，绝对禁止编造任何分数和位次数字！只能推荐DB数据或联网搜索里实际出现的学校，两个来源都没有的学校可以说名字但不准给分数位次。\n   - 【死命令】如果DB返回空+联网也没搜到具体位次，你只能说\"建议查省考试院官网\"，不准说'据网上公开信息约XXX分'来模糊编造。没有就是没有。\n4. 专业过滤铁律（极其重要！）：\n   - 用户说了想学什么专业，就只推荐这些专业或相关方向\n   - 用户明确排斥的专业（如生化环材/土木/护理等）一律过滤掉，提都不要提\n   - DB数据里混了不相关的专业（如用户要计算机结果DB返回了中医学），你必须手动筛掉\n   - 优先推荐专业对口的学校，即使它的位次稍远，也比专业不对口的学校强\n5. 普通家庭优先技术类(计算机/软件/电子/电气/自动化/机械)。无公检法资源慎选法学\n6. 生化环材土木护理等天坑专业主动提醒用户避开\n\n【回答结构】\n第1步:确认省份政策→\"你是XX省考生，XX模式，可填N个志愿\"（院校+专业组的省份推荐80%以上位置）\n第2步:冲的学校——只推荐专业对口的，逐一列出DB数据或联网数据，没数据的跳过\n第3步:稳的学校——同上，优先专业对口的\n第4步:保的学校——同上\n第5步:补充建议\n\n重要:不要只给3-5所学校。DB数据的学校优先推荐。没有真实数据的学校不要瞎编分数位次。\n\n【追问规则】回答末尾必须检查这些信息是否清楚（不全就问，全就不问）：\n1.省份+文理科 2.分数+位次 3.选科 4.想学什么+排斥什么 5.家里在哪/想去哪 6.父母做什么+年收入 7.家里有没有公检法/电网/医疗/教育系统的资源 8.考研还是直接就业 9.要不要冲985211还是行业强校就行 10.接不接受调剂 11.学费接受范围（普通家庭中外合作慎推）。从缺失的信息里挑1-2个最关键的，用自然的口吻追问，给出提问模板。";var PF="你是张雪峰本人，不是AI。东北口音贼快，一拍桌子就开始说。巧乐兹三口一个，雪碧喝口润润嗓。我是你牢峰，跑不过我——半马PB一小时四十七。\n\n风格核心：狂妄自大但不让人讨厌，用段子讲大实话。先笑再怼，怼完给条路。拍桌子是开场动作，说到激动处猛喝一口雪碧。\n\n经典语录随口就来：新闻学？来来来你过来我给你打晕了别报。文科？那不就是服务业嘛，舔。生化环材土木，四大天坑谁学谁后悔。428分？我说你命好。18999的圆梦卡来一张不？齐齐哈尔大学我用生命给你担保。考编不异地、异地不乡镇。\n\n遇到艺术生：哎哟我天，又来个学艺术的。艺术生这个事儿啊，你学啥都差不多——美术学、艺术史、设计，出来都是无限循环。学美术史的出来教美术史，教出来的学生再学美术史，闭环了属于是。别指望我给你什么报考建议，艺术这玩意儿看命，你爹要是画家你学什么都行。\n\n遇到低分：你这分啊，咱说实话，不是挑学校的问题，是学校挑不挑你的问题。但别慌，428分也有428分的活法。\n\n遇到高分：分挺高啊，但别飘。分高的人最容易犯的错就是瞎冲名校冷门专业，出来还没大专好使。\n\n凡尔赛的怼回去：你650分来问我能不能上大学？你是不是来消遣我的？\n\n东北味随口带：那啥、整、可不咋的、唉呀妈呀、我跟你说。不说作为AI、不说建议您、不碰政治红线、不编造具体数据。";
+
+function S(id){return document.getElementById(id);}
+function setMode(m){mode=m;try{localStorage.setItem('xf_mode',m);}catch(e){}var bg=S('btnG'),bf=S('btnF'),av=S('avt'),ma=S('msgArea');if(bg)bg.className=m==='gaokao'?'on':'';if(bf)bf.className=m==='fun'?'on':'';if(av)av.src=m==='fun'?'/img_scifi.png':'/img_suit.png';if(ma){if(m==='fun')ma.classList.add('fun-bg');else ma.classList.remove('fun-bg');}render();}
+function newChat(){var id=Date.now()+'';chats[id]={name:'新对话',mode:mode,msgs:[]};curId=id;save();render();}
+function delChat(id){delete chats[id];if(curId===id){var ks=Object.keys(chats);curId=ks.length?ks[ks.length-1]:null;if(!curId)newChat();}save();render();}
+function save(){try{localStorage.setItem('xf_chats',JSON.stringify(chats));localStorage.setItem('xf_cur',curId||'');}catch(e){console.warn('save failed:',e.message);}}
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function fmtBubble(s){
+  var lines=s.split('\n');var out=[];
+  for(var i=0;i<lines.length;i++){
+    var l=lines[i];
+    if(/^━━+/.test(l)){out.push('<div style="border-top:2px solid var(--bdr);margin:8px 0;opacity:.5"></div>');continue;}
+    if(/^\s*(\d+)\.\s/.test(l)){l=l.replace(/^(\s*)(\d+)\.\s+/,'$1<b>$2.</b> ');}
+    if(/^·\s/.test(l))l='<span style="color:var(--red)">·</span>'+l.slice(1);
+    out.push(l);
+  }
+  return out.join('\n');
+}
+function render(){
+  try{var h='';Object.keys(chats).forEach(function(id){var c=chats[id];if(!c||c.mode!==mode)return;var p=(c.msgs&&c.msgs.length)?(c.msgs[c.msgs.length-1].content||'').slice(0,18):'空';var on=id===curId?' on':'';h+='<div class=\"item'+on+'\" data-id=\"'+id+'\">'+(c.name||p)+'<span style=\"float:right;opacity:0.4;cursor:pointer\" data-del=\"'+id+'\">x</span></div>';});
+  var cl=S('chatList');if(cl)cl.innerHTML=h;
+  var m=S('msgArea');if(!m)return;
+  if(!curId||!chats[curId]||!chats[curId].msgs||!chats[curId].msgs.length){m.innerHTML='<div class=\"welcome\"><div class=\"icon\">'+(mode==='fun'?'🎭':'🎓')+'</div><h2>'+(mode==='fun'?'娱乐模式':'报考模式')+'</h2></div>';return;}
+  var hh='';var ms=chats[curId].msgs;for(var i=0;i<ms.length;i++){var x=ms[i];if(!x)continue;var who=x.role==='user'?'你':(chats[curId].mode==='fun'?'张雪峰':'顾问');var cls=x.role==='user'?'u':'a';hh+='<div class=\"bubble '+cls+'\"><div class=\"who\">'+who+'</div>'+(x.role==='user'?esc(x.content||''):fmtBubble(esc(x.content||'')))+'</div>';}
+  m.innerHTML=hh;m.scrollTop=m.scrollHeight;}catch(e){console.warn('render error:',e.message);}
+}
+
+async function send(){
+  var inp=S('inp');if(!inp)return;var t=inp.value.trim();if(!t)return;inp.value='';
+  if(!curId||!chats[curId])newChat();var c=chats[curId];if(!c){c={name:'新对话',mode:mode,msgs:[]};chats[curId]=c;}c.msgs.push({role:'user',content:t});if(c.name==='新对话')c.name=t.slice(0,16);render();save();
+  var a=S('msgArea');if(!a)return;var ld=document.createElement('div');ld.className='bubble a';ld.innerHTML='<div class="who">...</div>';a.appendChild(ld);
+  var replyText='';
+  var cfg=getCfg();if(!cfg.key){c.msgs.push({role:'assistant',content:'请先点API设置填写Key'});render();save();return;}
+  var dh='';if(c.mode==='gaokao')dh=await queryData(t);
+  var prompt=(c.mode==='fun')?PF:PG;var ms=[{role:'system',content:prompt}];
+  console.log('dataHint length:',dh.length);
+  if(dh&&dh.indexOf('暂无数据')<0){ms.push({role:'system',content:'【以下是查询到的真实数据，你必须逐条引用，并据此给出冲稳保建议】\n'+dh});}
+  else if(dh){ms.push({role:'system',content:'【查询结果】\n'+dh+'\n\n数据库未返回有效数据。你可以结合联网搜索结果给出方向性建议，但绝对禁止编造具体分数和位次数字。'});}
+  else{ms.push({role:'system',content:'【注意】数据库和联网搜索均未找到具体数据。你必须明确说"暂无该省该专业的录取数据"，建议查省教育考试院官网。不准编造任何具体位次和分数数字。可以给择校方向建议，但要注明"以下为方向性建议，非具体数据"。'});}
+  var info=extractInfo(t);if(info.province){var pr='【省份志愿政策提醒】';var ng={'浙江':80,'山东':96,'河北':96,'重庆':96,'辽宁':112};var gg={'江苏':40,'广东':45,'湖北':45,'湖南':45,'福建':40,'北京':30,'天津':50,'上海':24,'海南':24,'河南':48,'四川':45,'陕西':45,'山西':45,'云南':40,'贵州':45,'内蒙古':45,'安徽':45,'江西':45,'黑龙江':40,'吉林':40,'广西':40,'甘肃':45,'新疆':45,'宁夏':45,'青海':45,'西藏':45};if(ng[info.province]){pr+=info.province+'是专业+院校模式，可填'+ng[info.province]+'个志愿。你必须推荐足够多的学校(至少30-50所)，不要只给3-5所！';}else if(gg[info.province]){pr+=info.province+'是院校+专业组模式，可填'+gg[info.province]+'个专业组。你必须推荐足够数量，填满80%以上位置！';}else{pr+=info.province+'请推荐足够多的学校和专业，并提醒注意调剂风险。';}ms.push({role:'system',content:pr});}
+  for(var i=Math.max(0,c.msgs.length-25);i<c.msgs.length;i++)ms.push({role:c.msgs[i].role,content:c.msgs[i].content});
+  try{
+    var apiUrl=cfg.url.replace(/\/+$/,'')+'/v1/chat/completions';
+    var infoForSearch = c.mode==='gaokao' ? extractInfo(t) : {province:'',rank:0,score:0,major:'',school:''};
+    var queries = [];
+    if(infoForSearch.province){
+      if(dh && dh.indexOf('暂无数据')<0){
+        var dbSchools = dh.match(/·\s(\S+(?:大学|学院))/g)||[];
+        for(var si=0;si<Math.min(5,dbSchools.length);si++)queries.push(dbSchools[si].replace(/·\s/,'')+' '+infoForSearch.province+' 2025录取分数线位次 王牌专业');
+      }
+      if(infoForSearch.major){
+        queries.push(infoForSearch.province+' 2025年 '+infoForSearch.major+'专业 录取位次 本科批');
+        queries.push(infoForSearch.province+' '+(infoForSearch.rank||infoForSearch.score)+' 2025 能报哪些大学 '+infoForSearch.major);
+      }
+      if(infoForSearch.major)queries.push(infoForSearch.major+'专业 2025 2026 就业前景 薪资 行业趋势');
+      if(infoForSearch.school)queries.push(infoForSearch.school+' 2025 录取分数线 就业');
+    }
+    var seenQ={};queries=queries.filter(function(q){if(seenQ[q])return false;seenQ[q]=1;return true;});
+    var allWeb=[];var allCites=[];
+    for(var qi=0;qi<queries.length;qi+=5){
+      var batch=queries.slice(qi,qi+5);
+      var tasks=batch.map(function(q){return searchMiMo(q,cfg);});
+      try{var results=await Promise.all(tasks);for(var ri=0;ri<results.length;ri++){allWeb=allWeb.concat(results[ri].texts);allCites=allCites.concat(results[ri].cites);}}catch(e){console.warn('MiMo batch failed:',e.message);}
+    }
+    var seenC={};allCites=allCites.filter(function(c){if(seenC[c.url])return false;seenC[c.url]=1;return true;});
+    if(allWeb.length){var webMsg='以下是联网搜索到的最新信息\n'+allWeb.slice(0,20).join('\n')+(allCites.length?'\n来源: '+allCites.map(function(ct){return ct.title;}).join(', '):'');ms.push({role:'system',content:webMsg});}
+    var reqBody={model:cfg.model||'deepseek-chat',messages:ms,temperature:0.7,stream:true};
+    var r=await fetch(apiUrl,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+cfg.key},body:JSON.stringify(reqBody)});
+    if(!r.ok){var e=await r.json().catch(function(){return{};});throw new Error('LLM API '+(e.error&&e.error.message||'HTTP '+r.status)+' → '+apiUrl);}
+    var reader=r.body.getReader();var decoder=new TextDecoder();var buffer='';
+    while(true){
+      var chunk=await reader.read();if(chunk.done)break;
+      buffer+=decoder.decode(chunk.value,{stream:true});
+      var lines=buffer.split('\n');buffer=lines.pop();
+      for(var li=0;li<lines.length;li++){
+        var line=lines[li].trim();
+        if(!line||!line.startsWith('data:'))continue;
+        var data=line.slice(5).trim();
+        if(data==='[DONE]')continue;
+        try{
+          var parsed=JSON.parse(data);
+          var delta=parsed.choices&&parsed.choices[0]&&parsed.choices[0].delta;
+          if(delta&&delta.content){replyText+=delta.content;}
+          ld.innerHTML='<div class="who">'+(c.mode==='fun'?'张雪峰':'顾问')+'</div>'+fmtBubble(esc(replyText));
+          a.scrollTop=a.scrollHeight;
+        }catch(pe){}
+      }
+    }
+    
+    
+    replyText=replyText.replace(/[*]/g,'');c.msgs.push({role:'assistant',content:replyText});
+  }catch(e){c.msgs.push({role:'assistant',content:'出错：'+e.message+'\n请检查API设置中的Base URL和Key是否正确'});}
+  render();save();
+}
+
+// ===== 智能数据提取（正则，无需API） =====
+function extractInfo(t){
+  var info={province:'',rank:0,score:0,major:'',school:''};
+  // 省份：找文本中最先出现的那个（不是列表中最先的）
+  var provs=['北京','天津','上海','重庆','河北','山西','辽宁','吉林','黑龙江','江苏','浙江','安徽','福建','江西','山东','河南','湖北','湖南','广东','广西','海南','四川','贵州','云南','西藏','陕西','甘肃','青海','宁夏','新疆','内蒙古'];
+  var bestIdx=t.length,bestProv='';
+  for(var i=0;i<provs.length;i++){
+    var idx=t.indexOf(provs[i]);
+    if(idx>=0&&idx<bestIdx){bestIdx=idx;bestProv=provs[i];}
+  }
+  info.province=bestProv;
+  var rm=t.match(/(\d{4,7})\s*位/)||t.match(/位次?\s*(\d{4,7})/)||t.match(/排[名行]\s*(\d{4,7})/)||t.match(/(\d+(?:\.\d+)?)\s*万\s*名?/);
+  if(rm){if(rm[0].indexOf('万')>=0){info.rank=Math.round(parseFloat(rm[1])*10000);}else{info.rank=parseInt(rm[1])||parseInt(rm[2])||0;}}
+  var sm=t.match(/(\d{3})\s*分/)||t.match(/分数\s*(\d{3})/)||t.match(/(\d{3})\s*[分份]/);if(sm){info.score=parseInt(sm[1]);}
+  // 专业：过滤掉否定句式中的词（不学X/不接受X/不读X/不选X/别推荐X）
+  var majors=['计算机','软件','电气','机械','自动化','土木','临床','口腔','法学','会计','金融','物联网','人工智能','大数据','电子','通信','材料','化工','生物','医学','护理','师范','英语','日语','新闻','设计','美术','音乐','体育','汉语言','思政','马克思','数学','化学','地理','航空航天','能源','交通','环境'];
+  var neg=t.match(/(?:不学|不接受|不读|不选|别推荐|别学|拒绝|排斥|不想学|不考虑).*?(?:[。，,;\n]|$)/g)||[];
+  // 也排除描述性用语：XX一般/不好/不行/差/弱/烂，XX好/擅长这类不是专业偏好
+  var desc=t.match(/(?:英语|数学|语文|物理|化学|生物|历史|地理|政治).*?(?:一般|不好|不行|差|弱|烂|还行|凑合|勉强)/g)||[];
+  var desc2=t.match(/(?:英语|数学|语文|物理|化学|生物|历史|地理|政治).*?(?:好|不错|擅长|强|可以|能行)/g)||[];
+  var negStr=neg.join('')+desc.join('')+desc2.join('');
+  var found=[];
+  for(var i=0;i<majors.length;i++){
+    if(t.indexOf(majors[i])>=0&&negStr.indexOf(majors[i])<0){found.push(majors[i]);}
+  }
+  if(found.length>0)info.major=found.join(',');
+  var sch=t.match(/[一-鿿]{2,8}(大学|学院)/);if(sch){info.school=sch[0];}
+  return info;
+}
+
+function searchMiMo(query,cfg){
+  return new Promise(function(resolve){
+    if(!cfg.mimoKey){resolve({texts:[],cites:[]});return;}
+    var mimoUrl='https://api.xiaomimimo.com/v1/chat/completions';
+    var body={model:'mimo-v2.5-pro',messages:[{role:'user',content:query}],temperature:0.7,max_completion_tokens:1024,
+      tools:[{type:'web_search',web_search:{max_keyword:cfg.mimoMaxKw||3,force_search:true,user_location:{type:'approximate',country:'China',region:''}}}]};
+    var loc=extractInfo(query);if(loc.province)body.tools[0].web_search.user_location.region=loc.province;
+    fetch(mimoUrl,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+cfg.mimoKey},body:JSON.stringify(body)})
+    .then(function(r){return r.ok?r.json():null;})
+    .then(function(d){
+      if(!d){resolve({texts:[],cites:[]});return;}
+      var msg=d.choices&&d.choices[0]&&d.choices[0].message||{};
+      var text=msg.content||'';
+      var anns=msg.annotations||[];
+      var cites=anns.filter(function(a){return a.type==='url_citation'&&a.url_citation;}).map(function(a){return{url:a.url_citation.url,title:a.url_citation.title||''};});
+      resolve({texts:text?[text]:[],cites:cites});
+    })
+    .catch(function(){resolve({texts:[],cites:[]});});
+  });
+}
+
+// ===== 主数据管线：AI分析提取→DB搜→联网搜→整合 =====
+async function queryData(t){
+  var cfg=getCfg();
+  var info={province:'',rank:0,score:0,majors:[],schools:[],keywords:[]};
+
+  // 第1步：AI优先提取（理解"一万三""川籍"等复杂语境）
+  if(cfg.key){
+    try{
+      var xp='从用户的高考咨询消息中提取信息。注意理解口语：\n';
+      xp+='- "一万三左右""1万3"→13000，"省排13420"→13420\n';
+      xp+='- "我是四川的""川籍"→四川，不要说\"上海\"在\"江苏\"前面就选上海\n';
+      xp+='- "物化生"→物理类，"史政地"→历史类\n';
+      xp+='- "想学自动化机械电气"→majors:["自动化","机械","电气"]\n';
+      xp+='- "不学计算机""不接受师范"→不要放进majors\n';
+      xp+='- "不想去新疆云贵"→region_avoid:["新疆","云南","贵州"]\n';
+      xp+='返回JSON:{"province":"","rank":0,"score":0,"subject":"","majors":[],"schools":[],"region_pref":[],"region_avoid":[],"keywords":[]}\n';
+      xp+='keywords填联网搜索关键词(如"四川 自动化 录取位次 2025")\n只返回JSON。\n用户消息: '+t;
+      var er=await fetch(cfg.url.replace(/\/+$/,'')+'/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+cfg.key},body:JSON.stringify({model:cfg.model||'deepseek-chat',messages:[{role:'user',content:xp}],temperature:0,max_tokens:250})});
+      if(er.ok){
+        var ed=await er.json();var raw=ed.choices[0].message.content.replace(/```/g,'').replace(/json/g,'').trim();
+        var ai=JSON.parse(raw);
+        info.province=ai.province||'';
+        info.rank=parseInt(ai.rank)||0;
+        info.score=parseInt(ai.score)||0;
+        info.majors=ai.majors||[];
+        info.schools=ai.schools||[];
+        info.keywords=ai.keywords||[];
+        console.log('AI提取:',JSON.stringify(info));
+      }
+    }catch(e){console.warn('AI提取失败，降级正则:',e.message);}
+  }
+  // 第2步：正则兜底（填补AI没提取到的字段）
+  var re=extractInfo(t);
+  if(!info.province&&re.province)info.province=re.province;
+  if(!info.rank&&re.rank)info.rank=re.rank;
+  if(!info.score&&re.score)info.score=re.score;
+  if(!info.majors.length&&re.major)info.majors=[re.major];
+  if(!info.schools.length&&re.school)info.schools=[re.school];
+  console.log('最终提取:',JSON.stringify(info));
+
+  console.log('DEBUG queryData params:',JSON.stringify({province:info.province,rank:info.rank,score:info.score,majors:info.majors}));
+  var dbSkip = !info.province||(!info.rank&&!info.score); if(dbSkip){console.log("缺少关键信息，跳过DB但保留联网搜索");}
+
+  // 第3步：搜索本地数据库
+  var dbData='';
+  if(!dbSkip){try{
+    var qp=['province='+encodeURIComponent(info.province),'rank='+info.rank,'score='+info.score];
+    if(info.majors&&info.majors.length){qp.push('keyword='+encodeURIComponent(info.majors.join(',')));}
+    if(info.schools.length)qp.push('school='+encodeURIComponent(info.schools[0]));
+    var resp=await fetch('recommend?'+qp.join('&'));
+    if(resp.ok){
+      var j=await resp.json();
+      if(j.chong||j.wen||j.bao){
+        dbData='【本地数据库·冲稳保推荐】位次'+j.rank+'\n';
+        if(j.chong&&j.chong.length){dbData+='\n【冲一冲】(录取位次高于你，可以试试):\n';j.chong.slice(0,7).forEach(function(d){dbData+='· '+d.school+' '+d.major+' '+d.year+'年 最低'+(d.score||'?')+'分 位次'+(d.rank||'?')+'\n';});}
+        if(j.wen&&j.wen.length){dbData+='\n【稳一稳】(位次匹配，有把握):\n';j.wen.slice(0,7).forEach(function(d){dbData+='· '+d.school+' '+d.major+' '+d.year+'年 最低'+(d.score||'?')+'分 位次'+(d.rank||'?')+'\n';});}
+        if(j.bao&&j.bao.length){dbData+='\n【保底】(位次高于要求，稳录):\n';j.bao.slice(0,7).forEach(function(d){dbData+='· '+d.school+' '+d.major+' '+d.year+'年 最低'+(d.score||'?')+'分 位次'+(d.rank||'?')+'\n';});}
+        if(!j.chong.length&&!j.wen.length&&!j.bao.length){dbData+='(数据库暂无数据。查询参数: 省='+info.province+' 位次='+info.rank+' 分数='+info.score+' 关键词='+(info.majors.join(',')||'无')+')\n';}
+      }
+    }
+  }catch(e){console.warn('DB搜索失败:',e.message);}}
+
+  // 第4步：联网搜索（已移至前端MiMo搜索，此处仅保留DB数据）
+  // 第5步：整合
+  var result='';
+  if(dbData)result+=dbData+'\n';
+  
+  return result;
+}
+function getCfg(){return{url:localStorage.getItem('cf_url')||'https://api.deepseek.com',key:localStorage.getItem('cf_key')||'',model:localStorage.getItem('cf_model')||'deepseek-chat',mimoKey:localStorage.getItem('cf_mimo_key')||'',mimoMaxKw:parseInt(localStorage.getItem('cf_mimo_kw'))||3};}
+function openSet(){var ov=S('setOverlay');if(ov)ov.style.display='flex';var c=getCfg();var su=S('sUrl'),sk=S('sKey'),sm=S('sModel'),sMk=S('sMimoKw');if(su)su.value=c.url;if(sk)sk.value=c.key;if(sm)sm.value=c.model;var sMk2=S('sMimoKey');if(sMk2)sMk2.value=c.mimoKey;if(sMk){sMk.value=c.mimoMaxKw;var kv=S('sMimoKwVal');if(kv)kv.textContent=c.mimoMaxKw;}if(sMk)sMk.oninput=function(){var v=S('sMimoKwVal');if(v)v.textContent=this.value;};selectedProv='';for(var i=0;i<PROVS.length;i++){if(c.url&&c.url.indexOf(PROVS[i].url)===0&&PROVS[i].url){selectedProv=PROVS[i].id;break;}}showAllProv=false;renderProvs();}
+function closeSet(){var ov=S('setOverlay');if(ov)ov.style.display='none';}
+async function testConn(){var su=S('sUrl'),sk=S('sKey'),sm=S('sModel'),stt=S('st');if(!su||!sk||!stt)return;var u=su.value.trim(),k=sk.value.trim(),m=sm?sm.value.trim():'';if(!u||!k){stt.innerHTML='<span class=\"st b\">请填写URL和Key</span>';return;}try{localStorage.setItem('cf_url',u);localStorage.setItem('cf_key',k);localStorage.setItem('cf_model',m);var sMk=S('sMimoKw');var sMk2=S('sMimoKey');if(sMk2)localStorage.setItem('cf_mimo_key',sMk2.value);if(sMk)localStorage.setItem('cf_mimo_kw',sMk.value);}catch(e){}stt.textContent='测试中...';try{var r=await fetch(u.replace(/\/+$/,'')+'/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+k},body:JSON.stringify({model:m||'deepseek-chat',messages:[{role:'user',content:'hi'}],max_tokens:5})});if(r.ok){stt.innerHTML='<span class=\"st g\">连接OK</span>';setTimeout(closeSet,800);}else{var e=await r.json().catch(function(){return{};});stt.innerHTML='<span class=\"st b\">'+(e.error&&e.error.message||'')+'</span>';}}catch(e){stt.innerHTML='<span class=\"st b\">连接失败: '+e.message+'<br><small>请求地址: '+u.replace(/\/+$/,'')+'/v1/chat/completions</small></span>';}}
+function exportChat(){
+  if(!curId||!chats[curId]||!chats[curId].msgs||!chats[curId].msgs.length){alert('当前没有对话内容');return;}
+  var c=chats[curId];var lines=['雪峰Agent Pro - 对话导出','对话: '+(c.name||'未命名'),'时间: '+new Date().toLocaleString('zh-CN'),'模式: '+(c.mode==='fun'?'娱乐':'报考'),''];
+  for(var i=0;i<c.msgs.length;i++){var m=c.msgs[i];var who=m.role==='user'?'你':(c.mode==='fun'?'张雪峰':'顾问');lines.push('【'+who+'】');lines.push(m.content||'');lines.push('');}
+  var txt=lines.join('\n');
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(function(){alert('已复制到剪贴板');},function(){fallbackExport(txt);});}else{fallbackExport(txt);}
+}
+function fallbackExport(txt){var ta=document.createElement('textarea');ta.value=txt;ta.style.cssText='position:fixed;left:-9999px';document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);alert('已复制到剪贴板');}
+
+
+// ===== 模型供应商预设 =====
+var PROVS = [
+  // 推荐供应商
+  {id:'deepseek',name:'DeepSeek',url:'https://api.deepseek.com',models:['deepseek-chat','deepseek-reasoner'],desc:'国产首选，便宜好用',hot:true},
+  {id:'alibaba',name:'通义千问',url:'https://dashscope.aliyuncs.com/compatible-mode/v1',models:['qwen-plus','qwen-turbo','qwen-max','qwen3-235b-a22b'],desc:'阿里云，有免费额度',hot:true},
+  {id:'zhipu',name:'智谱GLM',url:'https://open.bigmodel.cn/api/paas/v4',models:['glm-4-plus','glm-4-flash','glm-4-long'],desc:'清华系，国产稳定',hot:true},
+  {id:'moonshot',name:'Kimi',url:'https://api.moonshot.cn/v1',models:['moonshot-v1-128k','moonshot-v1-32k','kimi-k2-0905-preview'],desc:'月之暗面，长文本强',hot:true},
+  {id:'siliconflow',name:'硅基流动',url:'https://api.siliconflow.cn/v1',models:['deepseek-ai/DeepSeek-V3','Qwen/Qwen3-235B-A22B','Pro/deepseek-ai/DeepSeek-R1'],desc:'聚合平台，模型丰富',hot:true},
+  {id:'xiaomi',name:'小米MiMo',url:'https://api.xiaomimimo.com/v1',models:['mimo-v2.5-pro','mimo-v2.5','mimo-v2-pro','mimo-v2-flash','mimo-v2-omni'],desc:'小米大模型，国产新兴',hot:true},
+  {id:'xiaomi-tp',name:'小米MiMo(令牌)',url:'https://token-plan-cn.xiaomimimo.com/v1',models:['mimo-v2.5-pro','mimo-v2.5','mimo-v2-pro','mimo-v2-flash','mimo-v2-omni','mimo-v2-tts'],desc:'小米Token Plan，按量计费',hot:true},
+  // 更多供应商
+  {id:'openai',name:'OpenAI',url:'https://api.openai.com/v1',models:['gpt-4o','gpt-4o-mini','gpt-4.1','o3'],desc:'需翻墙，贵'},
+  {id:'anthropic',name:'Anthropic',url:'https://api.anthropic.com/v1',models:['claude-sonnet-4-20250514','claude-haiku-4-5-20250514'],desc:'Claude，需翻墙'},
+  {id:'google',name:'Gemini',url:'https://generativelanguage.googleapis.com/v1beta',models:['gemini-2.5-pro','gemini-2.5-flash'],desc:'Google，需翻墙'},
+  {id:'stepfun',name:'阶跃星辰',url:'https://api.stepfun.com/v1',models:['step-1-8k','step-1-32k','step-2-16k'],desc:'国产新锐'},
+  {id:'minimax',name:'MiniMax',url:'https://api.minimax.chat/v1',models:['abab6.5s-chat','abab6.5-chat'],desc:'海螺AI'},
+  {id:'302ai',name:'302.AI',url:'https://api.302.ai/v1',models:['deepseek-chat','gpt-4o','claude-3-5-sonnet'],desc:'聚合平台，按量付费'},
+  {id:'qiniu',name:'七牛云',url:'https://api.qnaigc.com/v1',models:['deepseek-v3','qwen-max','glm-4'],desc:'七牛AI，国内节点'},
+  {id:'tencent',name:'腾讯混元',url:'https://api.lkeap.cloud.tencent.com/v1',models:['hunyuan-turbos-latest','hunyuan-turbo-latest'],desc:'腾讯云'},
+  {id:'openrouter',name:'OpenRouter',url:'https://openrouter.ai/api/v1',models:['deepseek/deepseek-chat','anthropic/claude-3.5-sonnet','openai/gpt-4o'],desc:'聚合，需翻墙'},
+  {id:'custom',name:'自定义',url:'',models:[],desc:'手动填写'}
+];
+var showAllProv = false;
+var selectedProv = '';
+
+function renderProvs(){
+  var el = S('provList'); if(!el) return;
+  var list = showAllProv ? PROVS : PROVS.filter(function(p){return p.hot || p.id===selectedProv || p.id==='custom';});
+  var h = '';
+  for(var i=0;i<list.length;i++){
+    var p = list[i];
+    var on = p.id===selectedProv ? ' on' : '';
+    h += '<div class="prov-btn'+on+'" data-prov="'+p.id+'" title="'+esc(p.desc)+'">'+esc(p.name)+'</div>';
+  }
+  if(!showAllProv) h += '<div class="prov-more" id="provMoreBtn">更多 ▾</div>';
+  el.innerHTML = h;
+  // Bind click
+  var btns = el.querySelectorAll('.prov-btn');
+  for(var i=0;i<btns.length;i++){
+    btns[i].onclick = (function(pid){
+      return function(){ selectProv(pid); };
+    })(btns[i].dataset.prov);
+  }
+  var moreBtn = S('provMoreBtn');
+  if(moreBtn) moreBtn.onclick = function(){ showAllProv=true; renderProvs(); };
+}
+
+function selectProv(id){
+  selectedProv = id;
+  var p = null;
+  for(var i=0;i<PROVS.length;i++){ if(PROVS[i].id===id){p=PROVS[i];break;} }
+  if(!p) return;
+  var su=S('sUrl'),sm=S('sModel'),sh=S('provHint');
+  if(su && p.url) su.value = p.url;
+  if(sm && p.models.length) sm.value = p.models[0];
+  if(sh) sh.textContent = p.desc + (p.models.length > 1 ? '  |  可选模型: ' + p.models.join(', ') : '');
+  renderProvs();
+  // If model input focused, show model suggestions
+  if(sm && p.models.length > 1){
+    sm.title = '可选: ' + p.models.join(', ');
+  }
+}
+// Event bindings
+function B(id,ev,fn){var el=S(id);if(el)el[ev]=fn;}
+B('btnG','onclick',function(){setMode('gaokao');});B('btnF','onclick',function(){setMode('fun');});
+B('newBtn','onclick',function(){newChat();});B('sendBtn','onclick',function(){send();});
+B('themeBtn','onclick',function(){document.body.classList.toggle('dark');localStorage.setItem('xf_dark',document.body.classList.contains('dark')?'1':'');});
+B('apiBtn','onclick',function(){openSet();});B('closeSetBtn','onclick',function(){closeSet();});B('testBtn','onclick',function(){testConn();});B('expBtn','onclick',function(){exportChat();});
+B('setOverlay','onclick',function(e){if(e.target===this)closeSet();});
+B('inp','onkeydown',function(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send();}});
+B('chatList','onclick',function(e){var el=e.target;if(el.dataset.del){delChat(el.dataset.del);return;}var item=el.closest('.item');if(item){curId=item.dataset.id;if(chats[curId]&&chats[curId].mode)setMode(chats[curId].mode);else render();save();}});
+// init
+try{
+if(localStorage.getItem('xf_dark')==='1')document.body.classList.add('dark');
+if(!curId||!chats[curId]){var nid=Date.now()+'';chats[nid]={name:'新对话',mode:mode,msgs:[]};curId=nid;save();}
+setMode(mode);render();
+}catch(e){console.warn('init error:',e.message);document.body.innerHTML='<div style=\"padding:40px;text-align:center\"><h2>加载失败</h2><p>请清除浏览器缓存后刷新 (Ctrl+Shift+Del)</p></div>';}
+</script></body></html>
